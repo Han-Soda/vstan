@@ -2,7 +2,7 @@
 
 A break timer for Windows that turns on TikTok or Reels by itself. The catch: you have to stand up to watch.
 
-[Читать по-русски](README.ru.md)
+**[Download for Windows 11](https://github.com/Han-Soda/vstan/releases/latest)** · [Читать по-русски](README.ru.md)
 
 ![A break starts and a video feed turns on by itself next to the warm-up. The person sits down and everything stops, then gets up and it goes on](docs/en/break.gif)
 
@@ -40,7 +40,8 @@ The name is Russian for "stand up" (*встань*). The app starts in English, 
 Get `Vstan.exe` from the [latest release](https://github.com/Han-Soda/vstan/releases/latest) and run it.
 There is nothing to install and no administrator rights are needed.
 
-The file is not signed, so Windows may show "Windows protected your PC". Choose **More info → Run anyway**,
+The browser may hold the file back, because few people have downloaded it so far. Confirm that you want to keep
+it. The file is not signed, so Windows may show "Windows protected your PC". Choose **More info → Run anyway**,
 or [build it yourself](#building). If Smart App Control is on, Windows 11 may block the file, and your own
 build too, without offering a choice
 ([Microsoft explains it](https://support.microsoft.com/windows/security/threat-malware-protection/smart-app-control-frequently-asked-questions)).
@@ -81,7 +82,8 @@ quits it.
   pauses it too.
 - A Windows notification warns you 30 seconds ahead. The break opens on every monitor. **Esc** closes it
   at any moment; it just isn't counted, and the next one comes after a full work interval. No system keys
-  are blocked.
+  are blocked. The screen stays on during a break. If nobody has been in the picture for a little over a
+  minute, the camera turns off and Windows can switch off or lock the screen as usual.
 - **Replace** swaps a movement for marching in place. **It hurts, stop** ends the break and leaves only
   gentle movements for the rest of the day.
 - The camera can't check exercises on the floor and with a chair. It confirms that you stood up, then turns
@@ -133,7 +135,7 @@ down, the warm-up simply takes the whole screen. Vstan is not affiliated with Ti
 |---|---|
 | `state.dat` | The diary, the timer settings, the name and the ID of the chosen camera, and its calibration, which is a handful of numbers |
 | `breaks.dat` | The history of the warm-ups, excluded movements, video and language settings, the address of a Reel you did not finish |
-| `web` | The profile of the built-in browser: your sign-in, the history and the cache of the sites. **Video → Delete the sign-in data** removes it |
+| `web` | The profile of the built-in browser: your sign-in, the history and the cache of the sites. **Video → Delete the sign-in data** removes it. Next to it is `WebView2Loader.dll`, a Microsoft library that starts the browser |
 
 The two `.dat` files and their `.bak` copies are encrypted for your Windows account. To remove the app, turn
 off **Start when I sign in to Windows**, exit it, then delete `Vstan.exe` and this folder.
