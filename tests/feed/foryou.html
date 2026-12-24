@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Mock feed</title>
+<style>
+html,body{margin:0;height:100%;background:#000;color:#fff;font:15px sans-serif;overflow:hidden}
+nav{position:fixed;left:0;top:0;bottom:0;width:72px;background:#111}
+#column-list-container{position:absolute;left:0;right:0;top:0;bottom:0;overflow-y:hidden;scroll-snap-type:y mandatory}
+article{height:100vh;scroll-snap-align:start;position:relative;padding:8px 8px 8px 80px;box-sizing:border-box}
+section{position:relative;width:100%;height:100%;overflow:hidden;border-radius:16px;background:#181818}
+video{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain}
+.next{position:fixed;right:16px;top:50%}
+.modal{position:fixed;inset:20% 15%;background:#222;border-radius:16px;z-index:9;padding:30px}
+</style></head><body>
+<nav><a data-e2e="nav-foryou">For You</a></nav>
+<div id="column-list-container"></div>
+<script>
+// A page with the same landmarks as the real site: data-e2e names, snap scrolling, its own auto scroll.
+// Clips c1..c6.mp4 (720x1280, 4 s) and wide.mp4 (1280x720) lie in the same folder, see README.
+const p = new URLSearchParams(location.search), list = document.getElementById('column-list-container');
+const kinds = (p.get('clips') || 'c1,c2,c3,c4,c5,c6').split(',');
+let index = 0, busy = false; const log = [];
+kinds.forEach((k, i) => {
+  const a = document.createElement('article'); a.id = 'one-column-item-' + i; a.dataset.e2e = 'recommend-list-item-container';
+  a.innerHTML = '<section data-e2e="feed-video" id="media-card-' + i + '">' + (k === 'photo' || k === 'music' ? '<h1 style="padding:60px">Photo</h1>' + (k === 'music' ? '<audio src="/c2.mp4" loop></audio>' : '') : '<video playsinline preload="auto" src="/' + k + '.mp4"></video>') + '</section>';
+  list.append(a);
+  const v = a.querySelector('video');
+  if (v) v.addEventListener('ended', () => {
+    const own = p.get('native') === '1' && localStorage.getItem('auto_scroll') === '1';
+    if (own) go(index + 1, 'site'); else { v.currentTime = 0; v.play(); }
+  });
+});
+function go(n, who) {
+  if (busy || n < 0 || n >= kinds.length) return; busy = true; log.push(who + ' ' + index + '>' + n);
+  list.querySelectorAll('video').forEach(v => v.pause());
+  index = n; list.scrollTo({ top: n * list.clientHeight, behavior: 'smooth' });
+  setTimeout(() => { busy = false; play(); }, 500);
+}
+function play() { const m = document.querySelector('#one-column-item-' + index + ' audio'); if (m) { m.volume = .6; m.play().catch(e => log.push('music ' + e.name)); }
+  const v = document.querySelector('#one-column-item-' + index + ' video'); if (v) { v.muted = false; v.volume = .7; v.play().catch(e => log.push('play ' + e.name)); } }
+if (p.get('button') !== '0') {
+  const b = document.createElement('button'); b.className = 'next'; b.dataset.e2e = 'feed-navigation-next'; b.textContent = 'Next'; b.onclick = () => go(index + 1, 'button'); document.body.append(b);
+}
+list.addEventListener('scroll', () => { const n = Math.round(list.scrollTop / list.clientHeight); if (!busy && n !== index) { log.push('scroll ' + index + '>' + n); list.querySelectorAll('video').forEach(v => v.pause()); index = n; play(); } });
+if (p.get('guest') === '1') {
+  document.body.insertAdjacentHTML('beforeend', '<button data-e2e="top-login-button" style="position:fixed;right:9px;top:9px">Log in</button><div class="modal" data-e2e="login-modal">Log in to TikTok</div>');
+}
+if (p.get('open') === '1') setTimeout(() => window.open('/foryou.html?clips=c3', 'third', 'width=300,height=300'), 700);
+window.mark = () => JSON.stringify({ index, log, auto: localStorage.getItem('auto_scroll') });
+play();
+</script></body></html>
